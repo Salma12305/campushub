@@ -49,8 +49,11 @@ def main():
     with app.app_context():
         for name, email, role, sno in USERS:
             if not db.query("SELECT id FROM users WHERE email = %s", (email,), one=True):
-                db.execute("INSERT INTO users (name, email, password_hash, role, student_no) VALUES (%s, %s, %s, %s, %s)",
-                           (name, email, generate_password_hash(PASSWORD), role, sno))
+                try:  # two servers may seed at the same moment on AWS: the second one just skips
+                    db.execute("INSERT INTO users (name, email, password_hash, role, student_no) VALUES (%s, %s, %s, %s, %s)",
+                               (name, email, generate_password_hash(PASSWORD), role, sno))
+                except db.IntegrityError:
+                    pass
         lec = db.query("SELECT id FROM users WHERE email = 'lecturer@campushub.test'", one=True)
         for code in ("CC401", "CC402"):
             try:
