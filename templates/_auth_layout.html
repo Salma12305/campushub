@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block auth %}
+<div class="auth-wrap">
+  <section class="auth-side">
+    <div class="d-flex align-items-center gap-2 mb-4"><span class="brand p-0"><span class="logo"><i class="bi bi-mortarboard-fill"></i></span> CampusHub</span></div>
+    <h1>Everything our portal is missing, in one place.</h1>
+    <p class="text-white-50 mb-2">For students, lecturers and the exam office.</p>
+    <div class="auth-feature"><div class="ic"><i class="bi bi-search"></i></div><div><b>Lost &amp; Found</b><br><small>Post an item and get an email when a match turns up.</small></div></div>
+    <div class="auth-feature"><div class="ic"><i class="bi bi-grid-3x3-gap"></i></div><div><b>Exam seats</b><br><small>Your hall and seat, assigned with no clashes.</small></div></div>
+    <div class="auth-feature"><div class="ic"><i class="bi bi-journal-text"></i></div><div><b>Course notes</b><br><small>Official and approved student notes, with alerts.</small></div></div>
+  </section>
+  <section class="auth-form">
+    <div style="width: 100%; max-width: 400px">
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% block form %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

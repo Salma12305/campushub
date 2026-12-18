@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Admin overview</h1><p>Everything you manage in CampusHub, at a glance.</p></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="card stat"><div class="ic c-ad"><i class="bi bi-people"></i></div>
+    <div><div class="num">{{ stats.students + stats.lecturers }}</div><div class="lbl">{{ stats.students }} students · {{ stats.lecturers }} lecturers</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat"><div class="ic c-ex"><i class="bi bi-building"></i></div>
+    <div><div class="num">{{ stats.seats }}</div><div class="lbl">exam seats in {{ stats.halls }} hall(s)</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat"><div class="ic c-nt"><i class="bi bi-journal-text"></i></div>
+    <div><div class="num">{{ stats.notes }}</div><div class="lbl">published notes · {{ stats.pending }} waiting</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card stat"><div class="ic c-lf"><i class="bi bi-search"></i></div>
+    <div><div class="num">{{ stats.open_items }}</div><div class="lbl">open lost &amp; found posts · {{ stats.returned }} returned</div></div></div></div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted fw-semibold mb-3" style="letter-spacing: .06em">What you can do</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-6 col-xl-4"><a class="card tile" href="{{ url_for('admin.users') }}"><div class="ic c-ad"><i class="bi bi-person-gear"></i></div>
+    <div><b>Users &amp; roles</b><small>Promote lecturers, assign their courses, fix student numbers.</small></div></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tile" href="{{ url_for('admin.halls') }}"><div class="ic c-ex"><i class="bi bi-building-add"></i></div>
+    <div><b>Exam halls</b><small>Add halls and set their capacity for seating.</small></div></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tile" href="{{ url_for('exams.index') }}"><div class="ic c-ex"><i class="bi bi-grid-3x3-gap"></i></div>
+    <div><b>All exams</b><small>{{ stats.exams }} exam(s) · {{ stats.unseated }} not seated yet.</small></div></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tile" href="{{ url_for('notes.pending') }}"><div class="ic {{ 'c-warn' if stats.pending else 'c-nt' }}"><i class="bi bi-check2-square"></i></div>
+    <div><b>Note approvals</b><small>{{ stats.pending }} student upload(s) waiting for review.</small></div></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tile" href="{{ url_for('notes.index') }}"><div class="ic c-nt"><i class="bi bi-journal-x"></i></div>
+    <div><b>Moderate course notes</b><small>Remove files that break the rules.</small></div></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tile" href="{{ url_for('lf.index') }}"><div class="ic c-lf"><i class="bi bi-shield-check"></i></div>
+    <div><b>Moderate lost &amp; found</b><small>{{ stats.matches }} match(es) made · remove fake posts.</small></div></a></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-person-plus tag-ad"></i> Newest accounts</div>
+      {% for u in recent_users %}
+        <div class="list-row">
+          <div class="avatar av-{{ u.role }}">{{ (u.name.split()[0][0] ~ (u.name.split()[-1][0] if u.name.split()|length > 1 else ''))|upper }}</div>
+          <div class="flex-grow-1"><div class="fw-medium">{{ u.name }}</div><div class="small text-muted">{{ u.email }}</div></div>
+          <span class="pill av-{{ u.role }} text-capitalize">{{ u.role }}</span>
+        </div>
+      {% endfor %}
+      <a class="small" href="{{ url_for('admin.users') }}">All users &rarr;</a>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-exclamation-circle text-warning"></i> Needs your attention</div>
+      {% set todo = namespace(n=0) %}
+      {% for u in no_courses %}{% set todo.n = todo.n + 1 %}
+        <div class="list-row"><i class="bi bi-person-exclamation tag-ad"></i><div class="small flex-grow-1"><b>{{ u.name }}</b> is a lecturer with no courses</div>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.users', role='lecturer') }}">Assign</a></div>
+      {% endfor %}
+      {% if stats.pending %}{% set todo.n = todo.n + 1 %}
+        <div class="list-row"><i class="bi bi-hourglass-split text-warning"></i><div class="small flex-grow-1"><b>{{ stats.pending }}</b> note upload(s) waiting</div>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('notes.pending') }}">Review</a></div>
+      {% endif %}
+      {% if not stats.halls %}{% set todo.n = todo.n + 1 %}
+        <div class="list-row"><i class="bi bi-building-exclamation tag-ex"></i><div class="small flex-grow-1">No exam halls yet</div>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.halls') }}">Add</a></div>
+      {% endif %}
+      {% if todo.n == 0 %}<div class="empty"><i class="bi bi-check2-circle"></i>All clear.</div>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

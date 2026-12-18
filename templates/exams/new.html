@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}New exam{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>New exam</h1><p>Step 1 of 3. Next you'll upload the student list, then run the seating.</p></div></div>
+<div class="row"><div class="col-lg-6">
+<div class="card"><div class="card-body p-4">
+  <form method="post">
+    <div class="mb-3"><label class="form-label fw-medium">Course</label>
+      {% if g.user.role == 'lecturer' %}
+        {% if courses %}
+          <select class="form-select" name="course_code">{% for c in courses %}<option>{{ c }}</option>{% endfor %}</select>
+        {% else %}
+          <div class="alert alert-warning small mb-0">No courses are assigned to you yet. Ask the admin to assign them.</div>
+        {% endif %}
+      {% else %}
+        <input class="form-control" name="course_code" placeholder="CC401" required>
+      {% endif %}
+    </div>
+    <div class="mb-3"><label class="form-label fw-medium">Exam title</label><input class="form-control" name="title" placeholder="Final exam" required></div>
+    <div class="row g-3 mb-4">
+      <div class="col"><label class="form-label fw-medium">Date</label><input class="form-control" type="date" name="exam_date" required></div>
+      <div class="col"><label class="form-label fw-medium">Start time</label><input class="form-control" type="time" name="start_time" required></div>
+    </div>
+    <button class="btn bg-ex w-100" {{ 'disabled' if g.user.role == 'lecturer' and not courses }}>Create exam</button>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

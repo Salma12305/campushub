@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Exams{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'All exams' if g.user.role == 'admin' else 'My exams' }}</h1>
+    <p>{{ 'Every exam created by any lecturer.' if g.user.role == 'admin' else 'Create an exam, upload the student list, then seat everyone in one click.' }}</p></div>
+  <a class="btn bg-ex" href="{{ url_for('exams.new') }}"><i class="bi bi-plus-lg"></i> New exam</a>
+</div>
+<div class="card table-card"><table class="table mb-0 align-middle">
+  <thead><tr><th>Course</th><th>Date</th>{% if g.user.role == 'admin' %}<th>Lecturer</th>{% endif %}<th>Students</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in exams %}
+    <tr>
+      <td><b>{{ e.course_code }}</b><div class="small text-muted">{{ e.title }}</div></td>
+      <td>{{ e.exam_date }}<div class="small text-muted">{{ e.start_time }}</div></td>
+      {% if g.user.role == 'admin' %}<td class="small">{{ e.lecturer }}</td>{% endif %}
+      <td>{{ e.n_students }}</td>
+      <td>{% if e.n_seated %}<span class="pill c-nt">{{ e.n_seated }} seated</span>{% elif e.n_students %}<span class="pill c-warn">ready to seat</span>{% else %}<span class="pill c-ex">needs list</span>{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('exams.detail', exam_id=e.id) }}">Open</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6"><div class="empty"><i class="bi bi-calendar-plus"></i>No exams yet.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

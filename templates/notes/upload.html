@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Upload notes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Upload notes</h1>
+  <p>{% if my_courses %}Uploads to your courses ({{ my_courses|join(', ') }}) are published at once.{% elif g.user.role == 'admin' %}Admin uploads are published at once.{% else %}The course lecturer checks your file before it appears.{% endif %}</p></div></div>
+<div class="row"><div class="col-lg-6">
+<div class="card"><div class="card-body p-4">
+  <form method="post" enctype="multipart/form-data">
+    <div class="mb-3"><label class="form-label fw-medium">Course code</label>
+      <input class="form-control" name="course_code" list="mycourses" placeholder="CC401" required>
+      <datalist id="mycourses">{% for c in my_courses %}<option value="{{ c }}">{% endfor %}</datalist></div>
+    <div class="mb-3"><label class="form-label fw-medium">Title</label><input class="form-control" name="title" placeholder="Week 5: Containers summary" required></div>
+    <div class="mb-4"><label class="form-label fw-medium">File</label><input class="form-control" type="file" name="file" required>
+      <div class="form-text">PDF, slides, Word, zip or image · max 25 MB</div></div>
+    <button class="btn bg-nt w-100 py-2"><i class="bi bi-upload"></i> Upload</button>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

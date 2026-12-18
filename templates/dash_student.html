@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Hi {{ g.user.name.split()[0] }} 👋</h1><p>Your seats, your posts and your courses.</p></div>
+  <div class="d-flex gap-2">
+    <a class="btn bg-lf" href="{{ url_for('lf.new') }}"><i class="bi bi-plus-lg"></i> Post lost / found</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('notes.upload') }}"><i class="bi bi-upload"></i> Share notes</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-grid-3x3-gap tag-ex"></i> Upcoming exam seats
+        <a class="ms-auto small fw-normal" href="{{ url_for('exams.index') }}">All &rarr;</a></div>
+      {% for s in seats %}
+        <div class="list-row">
+          <div class="ic c-ex rounded-3 text-center fw-bold" style="width: 54px; padding: 6px 0; line-height: 1.1">{{ s.hall.split()[-1] }}<div class="small fw-normal">seat {{ s.seat_no }}</div></div>
+          <div class="flex-grow-1"><b>{{ s.course_code }}</b> · {{ s.title }}<div class="small text-muted">{{ s.exam_date }} at {{ s.start_time }} · {{ s.hall }}</div></div>
+        </div>
+      {% else %}
+        <div class="empty"><i class="bi bi-calendar-check"></i>No seats assigned yet.</div>
+      {% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-search tag-lf"></i> My lost &amp; found posts
+        <a class="ms-auto small fw-normal" href="{{ url_for('lf.index') }}">Browse all &rarr;</a></div>
+      {% for it in my_items %}
+        <div class="list-row">
+          <span class="pill {{ 'c-lf' if it.type == 'lost' else 'c-nt' }} text-uppercase">{{ it.type }}</span>
+          <div class="flex-grow-1"><a href="{{ url_for('lf.detail', item_id=it.id) }}">{{ it.title }}</a><div class="small text-muted">{{ it.building }} · {{ it.item_date }}</div></div>
+          {% if it.n_matches %}<span class="pill c-warn">{{ it.n_matches }} match</span>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty"><i class="bi bi-bag"></i>You have no open posts.</div>
+      {% endfor %}
+      {% if recent %}
+        <div class="small text-muted mt-3 mb-1">Recently posted by others</div>
+        {% for it in recent %}
+          <div class="small mb-1"><span class="pill {{ 'c-lf' if it.type == 'lost' else 'c-nt' }}">{{ it.type }}</span>
+            <a href="{{ url_for('lf.detail', item_id=it.id) }}">{{ it.title }}</a> · {{ it.building }}</div>
+        {% endfor %}
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-journal-text tag-nt"></i> New in my courses
+        {% for c in follows %}<a class="pill c-nt text-decoration-none" href="{{ url_for('notes.course', code=c) }}">{{ c }}</a>{% endfor %}
+        <a class="ms-auto small fw-normal" href="{{ url_for('notes.index') }}">Find courses &rarr;</a></div>
+      {% for n in latest_notes %}
+        <div class="list-row"><span class="pill c-nt">{{ n.course_code }}</span>
+          <div class="flex-grow-1"><a href="{{ url_for('notes.download', note_id=n.id) }}">{{ n.title }}</a></div>
+          <span class="small text-muted"><i class="bi bi-hand-thumbs-up"></i> {{ n.upvotes }}</span></div>
+      {% else %}
+        <div class="empty"><i class="bi bi-bell"></i>Follow a course to see its newest notes here and get email alerts.</div>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

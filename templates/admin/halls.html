@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Exam halls{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Exam halls</h1><p>Seating fills halls in name order. Total capacity: <b>{{ total }}</b> seats.</p></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="row g-3">
+      {% for h in halls %}
+      <div class="col-sm-6">
+        <div class="card stat">
+          <div class="ic c-ex"><i class="bi bi-building"></i></div>
+          <div class="flex-grow-1"><div class="fw-semibold">{{ h.name }}</div><div class="lbl">{{ h.capacity }} seats · used in {{ h.n_exams }} exam(s)</div></div>
+          <form method="post" onsubmit="return confirm('Remove {{ h.name }}?')">
+            <input type="hidden" name="action" value="delete"><input type="hidden" name="hall_id" value="{{ h.id }}">
+            <button class="btn btn-sm btn-outline-danger" title="Remove" {{ 'disabled' if h.n_exams }}><i class="bi bi-trash"></i></button></form>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-building"></i>No halls yet. Add the first one.</div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-building-add tag-ex"></i> Add a hall</div>
+      <form method="post">
+        <div class="mb-2"><label class="form-label small">Name</label><input class="form-control" name="name" placeholder="Hall C" required></div>
+        <div class="mb-3"><label class="form-label small">Seats</label><input class="form-control" name="capacity" type="number" min="1" placeholder="40" required></div>
+        <button class="btn bg-ex w-100">Add hall</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

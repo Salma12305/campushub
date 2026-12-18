@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Good to see you, {{ g.user.name.split()[0] if not g.user.name.startswith('Dr') else g.user.name.split()[:2]|join(' ') }}</h1>
+    <p>Teaching {% if codes %}{% for c in codes %}<span class="pill c-nt me-1">{{ c }}</span>{% endfor %}{% else %}no courses yet, ask the admin to assign yours{% endif %}</p></div>
+  <div class="d-flex gap-2">
+    <a class="btn bg-ex" href="{{ url_for('exams.new') }}"><i class="bi bi-plus-lg"></i> New exam</a>
+    <a class="btn bg-nt" href="{{ url_for('notes.upload') }}"><i class="bi bi-upload"></i> Upload notes</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="card stat"><div class="ic c-ex"><i class="bi bi-grid-3x3-gap"></i></div>
+    <div><div class="num">{{ exams|length }}</div><div class="lbl">exams you manage</div></div></div></div>
+  <div class="col-sm-4"><a class="card stat text-decoration-none text-reset" href="{{ url_for('notes.pending') }}"><div class="ic {{ 'c-warn' if nav_pending else 'c-nt' }}"><i class="bi bi-check2-square"></i></div>
+    <div><div class="num">{{ nav_pending }}</div><div class="lbl">student uploads to review</div></div></a></div>
+  <div class="col-sm-4"><div class="card stat"><div class="ic c-nt"><i class="bi bi-bell"></i></div>
+    <div><div class="num">{{ followers }}</div><div class="lbl">students follow your courses</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card table-card h-100">
+      <div class="card-body pb-0"><div class="card-title-sm"><i class="bi bi-grid-3x3-gap tag-ex"></i> Your exams</div></div>
+      <table class="table mb-0 align-middle">
+        <thead><tr><th>Course</th><th>Date</th><th>Students</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for e in exams %}
+          <tr><td><b>{{ e.course_code }}</b><div class="small text-muted">{{ e.title }}</div></td><td class="small">{{ e.exam_date }}<br>{{ e.start_time }}</td>
+            <td>{{ e.n_students }}</td>
+            <td>{% if e.n_seated %}<span class="pill c-nt">seated</span>{% elif e.n_students %}<span class="pill c-warn">ready to seat</span>{% else %}<span class="pill c-ex">needs list</span>{% endif %}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('exams.detail', exam_id=e.id) }}">Open</a></td></tr>
+        {% else %}
+          <tr><td colspan="5"><div class="empty"><i class="bi bi-calendar-plus"></i>No exams yet. Create one to seat your students.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <div class="card-title-sm"><i class="bi bi-journal-text tag-nt"></i> Latest notes in your courses</div>
+      {% for n in notes %}
+        <div class="list-row"><span class="pill c-nt">{{ n.course_code }}</span>
+          <div class="flex-grow-1 small"><a href="{{ url_for('notes.download', note_id=n.id) }}">{{ n.title }}</a><div class="text-muted">by {{ n.uploader }}</div></div>
+          <span class="small text-muted"><i class="bi bi-hand-thumbs-up"></i> {{ n.upvotes }}</span></div>
+      {% else %}
+        <div class="empty"><i class="bi bi-file-earmark-arrow-up"></i>Nothing published yet.</div>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

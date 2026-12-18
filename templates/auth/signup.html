@@ -1,0 +1,14 @@
+{% extends "_auth_layout.html" %}
+{% block title %}Sign up{% endblock %}
+{% block form %}
+<h2 class="fw-bold mb-1">Create your student account</h2>
+<p class="text-muted mb-4">Lecturer and staff accounts are set up by the admin.</p>
+<form method="post">
+  <div class="mb-3"><label class="form-label fw-medium">Full name</label><input class="form-control" name="name" required></div>
+  <div class="mb-3"><label class="form-label fw-medium">University email</label><input class="form-control" name="email" type="email" required></div>
+  <div class="mb-3"><label class="form-label fw-medium">Student number</label><input class="form-control" name="student_no" required><div class="form-text">Used to find your exam seats.</div></div>
+  <div class="mb-4"><label class="form-label fw-medium">Password</label><input class="form-control" name="password" type="password" minlength="6" required></div>
+  <button class="btn btn-primary w-100" style="background: var(--hub); border-color: var(--hub)">Sign up</button>
+</form>
+<p class="small text-muted mt-4 mb-0">Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}

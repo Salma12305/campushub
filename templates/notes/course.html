@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} notes{% endblock %}
+{% block content %}
+<a href="{{ url_for('notes.index') }}" class="small text-decoration-none">&larr; All courses</a>
+<div class="page-head mt-2">
+  <div><h1>{{ code }}</h1><p>{{ notes|length }} file(s), most upvoted first.</p></div>
+  {% if g.user.role != 'admin' %}
+  <form method="post" action="{{ url_for('notes.follow', code=code) }}">
+    {% if following %}
+      <input type="hidden" name="action" value="unfollow"><button class="btn btn-outline-secondary"><i class="bi bi-bell-slash"></i> Unfollow</button>
+    {% else %}
+      <button class="btn bg-nt"><i class="bi bi-bell"></i> Follow for email alerts</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>
+<div class="card table-card"><table class="table mb-0 align-middle">
+  <thead><tr><th>Title</th><th>Uploaded by</th><th>Date</th><th>Votes</th><th></th></tr></thead>
+  <tbody>
+  {% for n in notes %}
+    <tr>
+      <td class="fw-medium"><i class="bi bi-file-earmark-text text-muted"></i> {{ n.title }} {% if n.uploader_role == 'lecturer' %}<span class="pill c-nt">official</span>{% endif %}</td>
+      <td class="small">{{ n.uploader }}</td>
+      <td class="small">{{ n.created_at|string|truncate(10, True, '') }}</td>
+      <td>
+        {% if n.uploader_id == g.user.id %}
+          <span class="btn btn-sm btn-light disabled" title="Your upload"><i class="bi bi-hand-thumbs-up"></i> {{ n.upvotes }}</span>
+        {% else %}
+        <form method="post" action="{{ url_for('notes.vote', note_id=n.id) }}" class="d-inline">
+          <button class="btn btn-sm {{ 'btn-success' if n.id in voted else 'btn-outline-success' }}" {{ 'disabled' if n.id in voted }}><i class="bi bi-hand-thumbs-up"></i> {{ n.upvotes }}</button>
+        </form>
+        {% endif %}
+      </td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('notes.download', note_id=n.id) }}"><i class="bi bi-download"></i> Download</a>
+        {% if can_manage %}
+        <form method="post" action="{{ url_for('notes.remove', note_id=n.id) }}" class="d-inline" onsubmit="return confirm('Remove this file for everyone?')">
+          <button class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-trash"></i></button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5"><div class="empty"><i class="bi bi-file-earmark"></i>No published notes for {{ code }} yet.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

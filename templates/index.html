@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Hi {{ g.user.name.split()[0] }} 👋</h1>
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5 tag-lf"><i class="bi bi-search"></i> Lost &amp; Found</h2>
+      <ul class="list-unstyled small mb-3">
+        {% for it in recent %}
+          <li class="mb-1"><span class="badge {{ 'bg-danger' if it.type == 'lost' else 'bg-success' }}">{{ it.type }}</span>
+            <a href="{{ url_for('lf.detail', item_id=it.id) }}">{{ it.title }}</a> · {{ it.building }}</li>
+        {% else %}<li class="text-muted">Nothing posted yet.</li>{% endfor %}
+      </ul>
+      <a class="btn btn-sm text-white bg-lf" href="{{ url_for('lf.new') }}">Post an item</a>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5 tag-ex"><i class="bi bi-grid-3x3"></i> Exam seats</h2>
+      {% if g.user.role == 'student' %}
+        <ul class="list-unstyled small mb-3">
+          {% for s in seats %}
+            <li class="mb-1"><b>{{ s.course_code }}</b> · {{ s.exam_date }} {{ s.start_time }} · {{ s.hall }}, seat <b>{{ s.seat_no }}</b></li>
+          {% else %}<li class="text-muted">No seats assigned yet.</li>{% endfor %}
+        </ul>
+        <a class="btn btn-sm text-white bg-ex" href="{{ url_for('exams.index') }}">All my seats</a>
+      {% else %}
+        <p class="small text-muted">Create exams, upload student lists and run the seating.</p>
+        <a class="btn btn-sm text-white bg-ex" href="{{ url_for('exams.index') }}">Manage exams</a>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5 tag-nt"><i class="bi bi-journal-text"></i> Course notes</h2>
+      {% if pending %}<p class="small"><a href="{{ url_for('notes.pending') }}" class="badge bg-warning text-dark">{{ pending }} upload(s) waiting for your approval</a></p>{% endif %}
+      <ul class="list-unstyled small mb-3">
+        {% for n in latest_notes %}
+          <li class="mb-1"><b>{{ n.course_code }}</b> · <a href="{{ url_for('notes.download', note_id=n.id) }}">{{ n.title }}</a></li>
+        {% else %}<li class="text-muted">Follow a course to see its newest notes here.</li>{% endfor %}
+      </ul>
+      <a class="btn btn-sm text-white bg-nt" href="{{ url_for('notes.index') }}">Browse courses</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Lost & Found{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Lost &amp; Found</h1><p>{{ 'Moderate posts: open one to remove it.' if g.user.role == 'admin' else 'We email both people when a lost and a found post look like the same thing.' }}</p></div>
+  <a class="btn bg-lf" href="{{ url_for('lf.new') }}"><i class="bi bi-plus-lg"></i> Post an item</a>
+</div>
+<div class="card mb-3"><div class="card-body">
+  <form class="d-flex flex-wrap gap-2">
+    {% for key, label in [('', 'All'), ('lost', 'Lost'), ('found', 'Found')] %}
+      <a class="btn btn-sm {{ 'btn-dark' if t == key else 'btn-outline-secondary' }}" href="{{ url_for('lf.index', type=key, category=cat) }}">{{ label }}</a>
+    {% endfor %}
+    <input type="hidden" name="type" value="{{ t }}">
+    <select class="form-select form-select-sm ms-auto" name="category" style="width: 200px" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in categories %}<option {{ 'selected' if cat == c }}>{{ c }}</option>{% endfor %}
+    </select>
+  </form>
+</div></div>
+<div class="row g-3">
+  {% for it in items %}
+  <div class="col-sm-6 col-lg-4 col-xxl-3">
+    <div class="card h-100 position-relative">
+      {% if it.photo_url %}<img src="{{ it.photo_url }}" class="item-photo" alt="">
+      {% else %}<div class="item-photo d-grid {{ 'c-lf' if it.type == 'lost' else 'c-nt' }}" style="place-items: center"><i class="bi bi-{{ 'question-circle' if it.type == 'lost' else 'box-seam' }}" style="font-size: 2.6rem"></i></div>{% endif %}
+      <div class="card-body">
+        <span class="pill {{ 'c-lf' if it.type == 'lost' else 'c-nt' }} text-uppercase">{{ it.type }}</span>
+        <span class="pill bg-light text-dark">{{ it.category }}</span>
+        <h2 class="h6 fw-semibold mt-2 mb-1"><a href="{{ url_for('lf.detail', item_id=it.id) }}" class="stretched-link text-decoration-none text-reset">{{ it.title }}</a></h2>
+        <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ it.building }} · {{ it.item_date }}</div>
+        <div class="small text-muted">by {{ it.poster }}</div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-search"></i>No open posts. Lost something? Post it and we'll email you if someone finds it.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

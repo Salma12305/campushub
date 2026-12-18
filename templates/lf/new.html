@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Post an item{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Post a lost or found item</h1><p>Matching posts in the same place, within 7 days, that share a word in the title get an email.</p></div></div>
+<div class="row"><div class="col-lg-7">
+<div class="card"><div class="card-body p-4">
+  <form method="post" enctype="multipart/form-data">
+    <div class="mb-4">
+      <div class="btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="type" id="t-lost" value="lost" checked><label class="btn btn-outline-danger py-2" for="t-lost"><i class="bi bi-question-circle"></i> I lost something</label>
+        <input type="radio" class="btn-check" name="type" id="t-found" value="found"><label class="btn btn-outline-success py-2" for="t-found"><i class="bi bi-box-seam"></i> I found something</label>
+      </div>
+    </div>
+    <div class="mb-3"><label class="form-label fw-medium">What is it?</label><input class="form-control" name="title" placeholder="e.g. Black Casio calculator" required></div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-4"><label class="form-label fw-medium">Category</label>
+        <select class="form-select" name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label fw-medium">Where</label>
+        <select class="form-select" name="building">{% for b in buildings %}<option>{{ b }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label fw-medium">When</label><input class="form-control" type="date" name="item_date" value="{{ today }}" max="{{ today }}" required></div>
+    </div>
+    <div class="mb-3"><label class="form-label fw-medium">Details</label><textarea class="form-control" name="description" rows="3" placeholder="Colour, brand, anything that helps"></textarea></div>
+    <div class="mb-4"><label class="form-label fw-medium">Photo <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="file" name="photo" accept="image/*"></div>
+    <button class="btn bg-lf w-100 py-2">Post</button>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

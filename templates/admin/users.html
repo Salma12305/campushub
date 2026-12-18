@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Users & roles{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Users &amp; roles</h1><p>Students sign up themselves. Promote staff here, then give lecturers their courses.</p></div>
+</div>
+
+<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-2 align-items-center">
+  {% set total = counts.values()|sum %}
+  {% for key, label in [('', 'All'), ('student', 'Students'), ('lecturer', 'Lecturers'), ('admin', 'Admins')] %}
+    <a class="btn btn-sm {{ 'btn-dark' if role == key else 'btn-outline-secondary' }}" href="{{ url_for('admin.users', role=key, q=q) }}">
+      {{ label }} <span class="opacity-75">{{ total if not key else counts.get(key, 0) }}</span></a>
+  {% endfor %}
+  <form class="ms-auto d-flex gap-2" method="get">
+    <input type="hidden" name="role" value="{{ role }}">
+    <input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search name, email, student no." style="width: 260px">
+    <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+  </form>
+</div></div>
+
+<div class="card table-card">
+<table class="table mb-0 align-middle">
+  <thead><tr><th>User</th><th>Role</th><th>Student no. / courses taught</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>
+        <div class="d-flex align-items-center gap-2">
+          <div class="avatar av-{{ u.role }}">{{ (u.name.split()[0][0] ~ (u.name.split()[-1][0] if u.name.split()|length > 1 else ''))|upper }}</div>
+          <div><div class="fw-medium">{{ u.name }}{% if u.id == g.user.id %} <span class="pill c-ad">you</span>{% endif %}</div><div class="small text-muted">{{ u.email }}</div></div>
+        </div>
+      </td>
+      <td style="width: 210px">
+        {% if u.id == g.user.id %}
+          <span class="pill av-admin text-capitalize">{{ u.role }}</span>
+        {% else %}
+        <form method="post" action="{{ url_for('admin.users', role=role, q=q) }}" class="d-flex gap-1">
+          <input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="role">
+          <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+            {% for r in ['student', 'lecturer', 'admin'] %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ r|capitalize }}</option>{% endfor %}
+          </select>
+        </form>
+        {% endif %}
+      </td>
+      <td>
+        {% if u.role == 'student' %}
+          <form method="post" action="{{ url_for('admin.users', role=role, q=q) }}" class="d-flex gap-1" style="max-width: 260px">
+            <input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="student_no">
+            <input name="student_no" class="form-control form-control-sm {{ 'is-invalid' if not u.student_no }}" value="{{ u.student_no or '' }}" placeholder="Student number">
+            <button class="btn btn-sm btn-outline-secondary">Save</button>
+          </form>
+        {% elif u.role == 'lecturer' %}
+          <div class="d-flex flex-wrap gap-1 align-items-center">
+            {% for c in courses.get(u.id, []) %}
+              <form method="post" action="{{ url_for('admin.users', role=role, q=q) }}" class="d-inline">
+                <input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="remove_course"><input type="hidden" name="course_code" value="{{ c }}">
+                <button class="pill c-nt border-0" title="Remove {{ c }}">{{ c }} &times;</button></form>
+            {% else %}<span class="pill c-warn">no courses</span>{% endfor %}
+            <form method="post" action="{{ url_for('admin.users', role=role, q=q) }}" class="d-inline-flex gap-1 ms-1">
+              <input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="add_course">
+              <input name="course_code" class="form-control form-control-sm" style="width: 90px" placeholder="CC401" required>
+              <button class="btn btn-sm btn-outline-success"><i class="bi bi-plus"></i></button></form>
+          </div>
+        {% else %}
+          <span class="small text-muted">Staff account</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3"><div class="empty"><i class="bi bi-person-x"></i>No users match.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="small text-muted mt-2">Changing someone to lecturer or admin removes their student number. Changing a role saves at once.</p>
+{% endblock %}

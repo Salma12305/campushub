@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Note approvals' if g.user.role == 'admin' else 'Approvals' }}</h1>
+  <p>{{ 'Student uploads waiting in every course.' if g.user.role == 'admin' else 'Student uploads to your courses. Approve to publish and alert followers.' }}</p></div></div>
+<div class="card table-card"><table class="table mb-0 align-middle">
+  <thead><tr><th>Course</th><th>Title</th><th>Student</th><th>File</th><th></th></tr></thead>
+  <tbody>
+  {% for n in notes %}
+    <tr>
+      <td><span class="pill c-nt">{{ n.course_code }}</span></td><td class="fw-medium">{{ n.title }}</td><td class="small">{{ n.uploader }}</td>
+      <td><a href="{{ n.url }}" target="_blank" class="small"><i class="bi bi-eye"></i> Preview</a></td>
+      <td class="text-end text-nowrap">
+        <form method="post" action="{{ url_for('notes.review', note_id=n.id) }}" class="d-inline">
+          <button name="action" value="approve" class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Approve</button>
+          <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5"><div class="empty"><i class="bi bi-inbox"></i>Nothing waiting. All caught up.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

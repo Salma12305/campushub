@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Course notes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Course notes</h1><p>{{ 'Open a course to remove files that break the rules.' if g.user.role == 'admin' else 'Official notes from lecturers, plus student notes they approved.' }}</p></div>
+  <a class="btn bg-nt" href="{{ url_for('notes.upload') }}"><i class="bi bi-upload"></i> Upload notes</a>
+</div>
+<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-2 align-items-center">
+  <form class="d-flex gap-2" onsubmit="location.href='{{ url_for('notes.index') }}course/' + this.code.value.trim().toUpperCase(); return false;">
+    <input class="form-control form-control-sm" name="code" placeholder="Course code, e.g. CC401" required style="width: 220px">
+    <button class="btn btn-sm btn-outline-secondary">Open</button>
+  </form>
+  {% if following %}<span class="small text-muted ms-3">Following:</span>{% for c in following %}<a class="pill c-nt text-decoration-none" href="{{ url_for('notes.course', code=c) }}"><i class="bi bi-bell-fill"></i> {{ c }}</a>{% endfor %}{% endif %}
+</div></div>
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-sm-6 col-lg-4 col-xxl-3">
+    <a class="card tile" href="{{ url_for('notes.course', code=c.course_code) }}">
+      <div class="ic c-nt"><i class="bi bi-journal-bookmark"></i></div>
+      <div><b>{{ c.course_code }}</b><small>{{ c.n }} file(s) · last {{ c.last|string|truncate(10, True, '') }}</small>
+        {% if c.course_code in following %}<div><span class="pill c-nt mt-1"><i class="bi bi-bell-fill"></i> following</span></div>{% endif %}</div>
+    </a>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-journal-plus"></i>No notes yet. Be the first to upload.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
