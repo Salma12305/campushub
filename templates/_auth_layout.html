@@ -2,7 +2,7 @@
 {% block auth %}
 <div class="auth-wrap">
   <section class="auth-side">
-    <div class="d-flex align-items-center gap-2 mb-4"><span class="brand p-0"><span class="logo"><i class="bi bi-mortarboard-fill"></i></span> CampusHub</span></div>
+    <div class="d-flex align-items-center gap-3 mb-4"><img class="auth-logo" src="{{ url_for('static', filename='logo.png') }}" alt="AASTMT logo"><div><div class="fw-bold fs-4 lh-1">CampusHub</div><small class="text-white-50">Arab Academy for Science, Technology &amp; Maritime Transport</small></div></div>
     <h1>Everything our portal is missing, in one place.</h1>
     <p class="text-white-50 mb-2">For students, lecturers and the exam office.</p>
     <div class="auth-feature"><div class="ic"><i class="bi bi-search"></i></div><div><b>Lost &amp; Found</b><br><small>Post an item and get an email when a match turns up.</small></div></div>
@@ -10,7 +10,8 @@
     <div class="auth-feature"><div class="ic"><i class="bi bi-journal-text"></i></div><div><b>Course notes</b><br><small>Official and approved student notes, with alerts.</small></div></div>
   </section>
   <section class="auth-form">
-    <div style="width: 100%; max-width: 400px">
+    <div class="card-form" style="width: 100%; max-width: 430px">
+      <div class="auth-mobile-brand align-items-center gap-2 mb-3"><img src="{{ url_for('static', filename='logo.png') }}" alt="" style="width:40px;height:40px"><b class="fs-5">CampusHub</b></div>
       {% with msgs = get_flashed_messages(with_categories=true) %}
         {% for cat, msg in msgs %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
       {% endwith %}
