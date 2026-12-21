@@ -1,0 +1,17 @@
+{#- The CampusHub Assistant chat. Included once as a floating bubble (base.html) and once as a full page. -#}
+{% set full = full|default(false) %}
+<div class="ch-chat {{ 'ch-full card' if full else 'ch-float' }}" id="{{ 'chPage' if full else 'chFloat' }}" {% if not full %}hidden{% endif %}>
+  <div class="ch-head">
+    <span class="ch-bot"><i class="bi bi-robot"></i></span>
+    <div><b>CampusHub Assistant</b><small>Answers from CampusHub's live data</small></div>
+    {% if not full %}<button type="button" class="btn btn-sm text-white ms-auto" data-ch-close title="Close"><i class="bi bi-x-lg"></i></button>{% endif %}
+  </div>
+  <div class="ch-msgs" data-ch-msgs></div>
+  <div class="ch-chips" data-ch-chips>
+    {% for s in assistant_suggestions %}<button type="button" class="ch-chip">{{ s }}</button>{% endfor %}
+  </div>
+  <form class="ch-input" data-ch-form autocomplete="off">
+    <input class="form-control" name="q" maxlength="300" placeholder="Ask about exams, halls, notes or lost items…" aria-label="Ask the assistant">
+    <button class="btn bg-ex" type="submit" title="Send"><i class="bi bi-send-fill"></i></button>
+  </form>
+</div>
