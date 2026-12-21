@@ -29,10 +29,11 @@ def create_app():
         app.logger.error("Could not initialise the database: %s", e)
 
     from admin import bp as admin_bp
+    from assistant import SUGGESTIONS, bp as assistant_bp
     from exams import bp as exams_bp
     from lostfound import bp as lf_bp
     from notes import bp as notes_bp
-    for bp in (auth_bp, lf_bp, exams_bp, notes_bp, admin_bp):
+    for bp in (auth_bp, lf_bp, exams_bp, notes_bp, admin_bp, assistant_bp):
         app.register_blueprint(bp)
 
     @app.context_processor
@@ -45,7 +46,9 @@ def create_app():
             except Exception:
                 pending = 0
         # server name in the footer: handy in the video to show the load balancer switching servers
-        return {"server_name": socket.gethostname(), "using_aws": aws.using_s3(), "nav_pending": pending}
+        role = g.user["role"] if g.get("user") is not None else "student"
+        return {"server_name": socket.gethostname(), "using_aws": aws.using_s3(), "nav_pending": pending,
+                "assistant_suggestions": SUGGESTIONS.get(role, [])}
 
     def count(sql, args=()):
         return db.query(sql, args, one=True)["n"]
