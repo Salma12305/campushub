@@ -87,6 +87,30 @@
     .item-photo { height: 170px; object-fit: cover; border-top-left-radius: 14px; border-top-right-radius: 14px; }
     .alert { border-radius: 12px; border: 0; }
     footer { font-size: .78rem; color: #94A3B8; }
+    /* CampusHub Assistant */
+    .ch-fab { position: fixed; right: 24px; bottom: 24px; z-index: 1050; width: 58px; height: 58px; border-radius: 50%; border: 0;
+              background: var(--ex); color: #fff; font-size: 1.5rem; box-shadow: 0 8px 24px rgba(29,78,216,.35); display: grid; place-items: center; }
+    .ch-fab:hover { filter: brightness(.95); }
+    .ch-chat { display: flex; flex-direction: column; background: #fff; overflow: hidden; }
+    .ch-float { position: fixed; right: 24px; bottom: 94px; width: 380px; max-width: calc(100vw - 32px); height: 540px; max-height: calc(100vh - 120px);
+                z-index: 1050; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 18px 48px rgba(16,24,40,.22); }
+    .ch-float[hidden] { display: none; }
+    .ch-full { height: calc(100vh - 210px); min-height: 460px; }
+    .ch-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: linear-gradient(135deg, var(--hub), var(--ex)); color: #fff; }
+    .ch-head small { display: block; color: #C7D7F5; font-size: .75rem; }
+    .ch-bot { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 1.2rem; flex: none; }
+    .ch-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #F8FAFC; }
+    .ch-msg { max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: .92rem; line-height: 1.4; }
+    .ch-msg.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .ch-msg.me { background: var(--ex); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .ch-item { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--ex-soft); color: var(--hub); text-decoration: none; }
+    .ch-item b { display: block; font-size: .86rem; } .ch-item small { color: var(--muted); }
+    a.ch-item:hover { filter: brightness(.97); }
+    .ch-typing { color: var(--muted); font-style: italic; }
+    .ch-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; background: #fff; }
+    .ch-chip { border: 1px solid #C9D6F2; background: #fff; color: var(--ex); border-radius: 999px; padding: 4px 11px; font-size: .8rem; }
+    .ch-chip:hover { background: var(--ex-soft); }
+    .ch-input { display: flex; gap: 8px; padding: 12px; background: #fff; }
     /* auth pages */
     .auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
     .auth-side { background: linear-gradient(160deg, rgba(21,42,69,.93), rgba(15,34,56,.80) 55%, rgba(15,34,56,.62)), url('{{ url_for('static', filename='campus.jpg') }}') center/cover no-repeat;
@@ -138,6 +162,10 @@
         {{ nav('lf.', url_for('lf.index'), 'search', 'Lost & Found') }}
       {% endif %}
     </nav>
+    <nav class="nav flex-column gap-1 mt-2">
+      <div class="section">Help</div>
+      {{ nav('assistant.', url_for('assistant.page'), 'robot', 'Assistant') }}
+    </nav>
     <div class="userbox">
       <div class="avatar av-{{ urole }}">{{ (g.user.name.split()[0][0] ~ (g.user.name.split()[-1][0] if g.user.name.split()|length > 1 else ''))|upper }}</div>
       <div class="who"><b>{{ g.user.name }}</b><small>{{ urole }}{% if g.user.student_no %} · {{ g.user.student_no }}{% endif %}</small></div>
@@ -153,9 +181,65 @@
     {% block content %}{% endblock %}
     <footer class="text-center mt-5">CampusHub · served by <code>{{ server_name }}</code> · {{ 'AWS (S3 + SNS)' if using_aws else 'local mode' }}</footer>
   </main>
+  {% if ep != 'assistant.page' %}
+    <button type="button" class="ch-fab" id="chFab" title="Ask the CampusHub Assistant"><i class="bi bi-chat-dots-fill"></i></button>
+    {% include "_assistant_chat.html" %}
+  {% endif %}
 {% else %}
   {% block auth %}{% endblock %}
 {% endif %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if g.user %}
+<script>
+(function () {
+  const ASK = "{{ url_for('assistant.ask') }}";
+  const first = {{ g.user.name.split()[0]|tojson }};
+  function setup(box) {
+    if (!box) return;
+    const msgs = box.querySelector('[data-ch-msgs]'), form = box.querySelector('[data-ch-form]'),
+          input = form.querySelector('input'), chips = box.querySelector('[data-ch-chips]');
+    function bubble(cls, text) {
+      const d = document.createElement('div'); d.className = 'ch-msg ' + cls; d.textContent = text;
+      msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
+    }
+    function render(data) {
+      const d = bubble('bot', data.text);
+      (data.items || []).forEach(it => {
+        const a = document.createElement(it.url ? 'a' : 'div'); a.className = 'ch-item';
+        if (it.url) a.href = it.url;
+        const b = document.createElement('b'); b.textContent = it.title; a.appendChild(b);
+        if (it.sub) { const s = document.createElement('small'); s.textContent = it.sub; a.appendChild(s); }
+        d.appendChild(a);
+      });
+      if (data.suggestions && data.suggestions.length) {
+        chips.innerHTML = '';
+        data.suggestions.forEach(t => { const c = document.createElement('button'); c.type = 'button'; c.className = 'ch-chip'; c.textContent = t; chips.appendChild(c); });
+      }
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    async function ask(q) {
+      q = (q || '').trim(); if (!q) return;
+      bubble('me', q); input.value = '';
+      const wait = bubble('bot ch-typing', 'Looking it up…');
+      try {
+        const r = await fetch(ASK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
+        const data = await r.json(); wait.remove(); render(data);
+      } catch (e) { wait.remove(); bubble('bot', 'Sorry, I could not reach the server. Please try again.'); }
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    chips.addEventListener('click', e => { if (e.target.classList.contains('ch-chip')) ask(e.target.textContent); });
+    bubble('bot', 'Hi ' + first + '! Ask me about your exams, halls, notes or lost items. Pick a question below or type your own.');
+    return input;
+  }
+  setup(document.getElementById('chPage'));
+  const fab = document.getElementById('chFab'), panel = document.getElementById('chFloat');
+  if (fab && panel) {
+    const input = setup(panel);
+    fab.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden) input.focus(); });
+    panel.querySelector('[data-ch-close]').addEventListener('click', () => { panel.hidden = true; });
+  }
+})();
+</script>
+{% endif %}
 </body>
 </html>
